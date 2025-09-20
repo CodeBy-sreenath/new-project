@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Result Hub</h1>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Upload Results</a></li>
+            <li><a href="pre-results.html">Previous Results</a></li>
+            <li><a href="#">Logout</a></li>
+        </ul>
+    </nav>
+
+    <section class="upload-section">
+        <h2>Upload Result Sheet</h2>
+        <form id="uploadForm" class="upload-form">
+            <label for="file" class="custom-file-upload">Choose File</label>
+            <input type="file" id="file" name="file" accept=".xlsx, .xls">
+            <button type="submit">Upload</button>
+        </form>
+        <p id="successMessage" style="display: none;">✅ File uploaded successfully!</p>
+    </section>
+
+    <section class="summary-section">
+        <h2>Result Summary</h2>
+        
+        <div class="stats">
+            <p><strong>Total Students:</strong> <span id="totalStudents">0</span></p>
+            <p><strong>Failed Students:</strong> <span id="failedStudents">0</span></p>
+            <p><strong>Pass Percentage:</strong> <span id="passPercentage">0%</span></p>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Register Number</th>
+                    <th>Failed Subjects</th>
+                    <th>SGPA</th>
+                    <th>Passed</th>
+                </tr>
+            </thead>
+            <tbody id="resultTable">
+                <!-- Dynamic content will be inserted here -->
+            </tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Result Hub</p>
+    </footer>
+
+</body>
+</html>

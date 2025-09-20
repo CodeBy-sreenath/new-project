@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Previous Results - Faculty</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        /* Disable link navigation */
+        .disabled-link {
+            cursor: default;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .disabled-link:hover {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Result Hub</h1>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="pre-results.html">Previous Results</a></li> <!-- Prevent Navigation -->
+            <li><a href="#">Logout</a></li>
+        </ul>
+    </nav>
+
+    <section class="summary-section">
+        <h2>Result Summary</h2>
+        
+        <div class="stats">
+            <p><strong>Total Students:</strong> <span id="totalStudents">0</span></p>
+            <p><strong>Failed Students:</strong> <span id="failedStudents">0</span></p>
+            <p><strong>Pass Percentage:</strong> <span id="passPercentage">0%</span></p>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Failed Subjects</th>
+                    <th>SGPA</th>
+                    <th>CGPA</th>
+                </tr>
+            </thead>
+            <tbody id="resultTable">
+                <!-- Dynamic content will be inserted here -->
+            </tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Result Hub</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch("http://localhost:5000/faculty-previous-results") 
+            .then(response => response.json())
+            .then(data => {
+                // Update Statistics
+                document.getElementById("totalStudents").textContent = data.totalStudents;
+                document.getElementById("failedStudents").textContent = data.failedStudents;
+                document.getElementById("passPercentage").textContent = data.passPercentage + "%";
+
+                // Populate Table
+                let resultTable = document.getElementById("resultTable");
+                resultTable.innerHTML = ""; // Clear previous data
+
+                data.results.forEach((result) => {
+                    let row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${result.name}</td>
+                        <td>${result.failedSubjects.join(", ") || "None"}</td>
+                        <td>${result.sgpa}</td>
+                        <td>${result.cgpa}</td>
+                    `;
+                    resultTable.appendChild(row);
+                });
+            })
+            .catch(error => console.error("Error fetching results:", error));
+        });
+    </script>
+
+</body>
+</html>

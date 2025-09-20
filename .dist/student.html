@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result</title>
+    <link rel="stylesheet" href="student.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            text-align: center;
+            padding: 0;
+            margin: 0;
+        }
+        .container {
+            background: linear-gradient(to right, #283c86, #45a247);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            margin: 50px auto;
+            position: relative;
+        }
+        .student-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.2);
+            font-family: 'Poppins', sans-serif;
+            text-align: left;
+            padding-left: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            color: black;
+        }
+        .student-info p {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+        }
+        .download-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .download-btn {
+            background: #ff9800;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease-in-out;
+        }
+        .download-btn:hover {
+            background: #e68900;
+        }
+    </style>
+</head>
+<body>
+    
+
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="logo">Result Hub</div>
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="previous-results.html">Previous Results</a></li>
+            <li><a href="report-issue.html">Report Issue</a></li>
+            <li><a href="#" id="logout">Logout</a></li>
+            
+        </ul>
+        
+    </nav>
+
+    <!-- Student Info Section -->
+    <div class="container">
+        <h2>Student Result Details</h2>
+        <div class="student-info">
+            <p><strong>Name:</strong> <span id="studentName"></span></p>
+            <p><strong>Register Number:</strong> <span id="registerNumber"></span></p>
+            <p><strong>SGPA:</strong> <span id="sgpa"></span></p>
+            <p><strong>CGPA:</strong> <span id="cgpa"></span></p>
+            <p><strong>Earned Credits:</strong> <span id="earnedCredits"></span></p>
+        </div>
+
+        <!-- Results Table -->
+        <h3 style="color: white;">Subject-wise Grades</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Grade</th>
+                    <th>Earned Credits</th>
+                </tr>
+            </thead>
+            <tbody id="resultsTable">
+                <!-- Data will be dynamically inserted from backend -->
+            </tbody>
+        </table>
+
+        <!-- Download Marksheet Button -->
+        <div class="download-section">
+            <button id="downloadMarksheet" class="download-btn">Download Marksheet</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch("http://localhost:5000/student-result", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + localStorage.getItem("token") 
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("studentName").textContent = data.name;
+                document.getElementById("registerNumber").textContent = data.registerNumber;
+                document.getElementById("sgpa").textContent = data.sgpa;
+                document.getElementById("cgpa").textContent = data.cgpa;
+                document.getElementById("earnedCredits").textContent = data.earnedCredits;
+                
+                let resultsTable = document.getElementById("resultsTable");
+                data.subjects.forEach(subject => {
+                    let row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${subject.code}</td>
+                        <td>${subject.name}</td>
+                        <td>${subject.grade}</td>
+                        <td>${subject.credits}</td>
+                    `;
+                    resultsTable.appendChild(row);
+                });
+            })
+            .catch(error => console.error("Error fetching data:", error));
+
+            // Logout Functionality
+            document.getElementById("logout").addEventListener("click", () => {
+                localStorage.removeItem("token");
+                window.location.href = "login.html"; // Redirect to login page
+            });
+
+            // Download Marksheet Functionality (Download as PDF)
+            document.getElementById("downloadMarksheet").addEventListener("click", () => {
+                const element = document.querySelector(".container");
+                html2canvas(element).then(canvas => {
+                    const imgData = canvas.toDataURL("image/png");
+                    const pdf = new jsPDF();
+                    pdf.addImage(imgData, "PNG", 10, 10, 180, 150);
+                    pdf.save("marksheet.pdf");
+                });
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
